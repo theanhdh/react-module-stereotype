@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module Stereotype Relationship Diagram</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .diagram-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        h2 {
+            color: #666;
+            margin-top: 30px;
+        }
+        .description {
+            background: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid #007bff;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        .description h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .description ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .description li {
+            margin: 5px 0;
+        }
+        .component-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .component-item {
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        .component-item strong {
+            color: #007bff;
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Module Stereotype Relationship Diagrams</h1>
+
+    <div class="diagram-container">
+        <h2>Complete Architecture Diagram</h2>
+        
+        <div class="description">
+            <h3>Overview</h3>
+            <p>This diagram shows the complete module stereotype architecture with all four layers and their relationships.</p>
+            
+            <h3>Layer Responsibilities</h3>
+            <div class="component-list">
+                <div class="component-item">
+                    <strong>APPLICATION LAYER</strong>
+                    <ul>
+                        <li><strong>Pages:</strong> Top-level route components that compose features and layouts. One page per route. Handles route-level concerns only.</li>
+                        <li><strong>Layouts:</strong> Structural wrappers (headers, sidebars, navigation). Reusable across multiple pages. Provides page structure.</li>
+                        <li><strong>Routes:</strong> Auto-discovered from pages directory. Framework automatically generates routes from page exports.</li>
+                    </ul>
+                </div>
+                
+                <div class="component-item">
+                    <strong>PRESENTATION LAYER</strong>
+                    <ul>
+                        <li><strong>Features:</strong> Self-contained business feature modules. Orchestrates components, widgets, hooks, services, stores, and API. Contains feature-specific logic.</li>
+                        <li><strong>Components:</strong> Reusable presentational/container components. Props-based interface. No business logic. Highly reusable across features.</li>
+                        <li><strong>Widgets:</strong> Complex UI blocks with internal state. Can fetch own data. Business-aware but reusable. More complex than components.</li>
+                    </ul>
+                </div>
+                
+                <div class="component-item">
+                    <strong>BUSINESS LOGIC LAYER</strong>
+                    <ul>
+                        <li><strong>Services:</strong> Business logic and operations. Pure functions/classes. No React dependencies. Handles data transformation.</li>
+                        <li><strong>Stores:</strong> Global/feature state management. Framework-managed (Zustand). Exposes hooks for consumption. Immutable updates.</li>
+                        <li><strong>Hooks:</strong> Reusable React logic. Custom hooks that encapsulate React patterns. Composable and testable.</li>
+                    </ul>
+                </div>
+                
+                <div class="component-item">
+                    <strong>DATA LAYER</strong>
+                    <ul>
+                        <li><strong>API:</strong> External API communication. Framework-managed (axios wrapper). Handles auth, interceptors, errors. Returns typed responses.</li>
+                        <li><strong>Models:</strong> Type definitions and data schemas. TypeScript interfaces/types. Validation schemas (Zod/Yup). Framework-agnostic.</li>
+                        <li><strong>Adapters:</strong> External system integration. Wraps third-party libraries. Provides consistent interface. Handles versioning.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="mermaid">
+        graph TB
+            subgraph "APPLICATION LAYER"
+                P[Pages<br/>Route Components]
+                L[Layouts<br/>Structural Wrappers]
+                R[Routes<br/>Auto-discovered]
+            end
+
+            subgraph "PRESENTATION LAYER"
+                F[Features<br/>Business Features]
+                C[Components<br/>Reusable UI]
+                W[Widgets<br/>Complex UI Blocks]
+            end
+
+            subgraph "BUSINESS LOGIC LAYER"
+                SVC[Services<br/>Business Logic]
+                ST[Stores<br/>State Management]
+                H[Hooks<br/>Reusable React Logic]
+            end
+
+            subgraph "DATA LAYER"
+                API[API<br/>API Communication]
+                M[Models<br/>Data Structures]
+                AD[Adapters<br/>External Integrations]
+            end
+
+            P -->|composes| L
+            P -->|composes| F
+            R -.->|auto-discovers| P
+            F -->|uses| C
+            F -->|uses| W
+            F -->|uses| H
+            F -->|uses| SVC
+            F -->|uses| ST
+            F -->|uses| API
+            C -->|uses| C
+            C -->|uses| H
+            W -->|uses| C
+            W -->|uses| H
+            W -->|uses| SVC
+            W -->|uses| API
+            H -->|uses| SVC
+            H -->|uses| ST
+            H -->|uses| API
+            SVC -->|uses| M
+            SVC -->|uses| AD
+            ST -->|uses| M
+            API -->|uses| M
+
+            classDef appLayer fill:#e1f5ff,stroke:#01579b,stroke-width:2px
+            classDef presLayer fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
+            classDef bizLayer fill:#fff3e0,stroke:#e65100,stroke-width:2px
+            classDef dataLayer fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px
+
+            class P,L,R appLayer
+            class F,C,W presLayer
+            class SVC,ST,H bizLayer
+            class API,M,AD dataLayer
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <h2>Dependency Flow</h2>
+        
+        <div class="description">
+            <h3>Overview</h3>
+            <p>This diagram illustrates the unidirectional dependency flow from Application Layer down to Data Layer.</p>
+            
+            <h3>Dependency Rules</h3>
+            <ul>
+                <li><strong>Downward Flow Only:</strong> Dependencies flow downward (Application → Presentation → Business Logic → Data)</li>
+                <li><strong>No Circular Dependencies:</strong> Lower layers never depend on higher layers</li>
+                <li><strong>Layer Isolation:</strong> Each layer has specific responsibilities and dependencies</li>
+            </ul>
+            
+            <h3>Key Relationships</h3>
+            <ul>
+                <li><strong>Pages → Features:</strong> Pages compose features (can use multiple features)</li>
+                <li><strong>Features → Everything:</strong> Features can use components, widgets, hooks, services, stores, and API</li>
+                <li><strong>Components → Hooks:</strong> Components use hooks to access business logic (not services/stores/API directly)</li>
+                <li><strong>Services → Models/Adapters:</strong> Services use models for data structures and adapters for external integrations</li>
+                <li><strong>Stores → Models:</strong> Stores use models for type definitions</li>
+            </ul>
+        </div>
+
+        <div class="mermaid">
+        graph LR
+            subgraph "Layer 1: Application"
+                P[Pages]
+                L[Layouts]
+            end
+
+            subgraph "Layer 2: Presentation"
+                F[Features]
+                C[Components]
+                W[Widgets]
+            end
+
+            subgraph "Layer 3: Business Logic"
+                H[Hooks]
+                SVC[Services]
+                ST[Stores]
+            end
+
+            subgraph "Layer 4: Data"
+                API[API]
+                M[Models]
+                AD[Adapters]
+            end
+
+            P --> L
+            P --> F
+            L --> C
+            F --> C
+            F --> W
+            F --> H
+            F --> SVC
+            F --> ST
+            F --> API
+            C --> C
+            C --> H
+            W --> C
+            W --> H
+            W --> SVC
+            W --> API
+            H --> SVC
+            H --> ST
+            H --> API
+            SVC --> M
+            SVC --> AD
+            ST --> M
+            API --> M
+
+            style P fill:#bbdefb
+            style L fill:#bbdefb
+            style F fill:#c8e6c9
+            style C fill:#c8e6c9
+            style W fill:#c8e6c9
+            style H fill:#fff9c4
+            style SVC fill:#fff9c4
+            style ST fill:#fff9c4
+            style API fill:#f8bbd0
+            style M fill:#f8bbd0
+            style AD fill:#f8bbd0
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <h2>Complete Architecture with Framework</h2>
+        
+        <div class="description">
+            <h3>Overview</h3>
+            <p>This diagram shows both the module stereotypes AND the framework components that automatically wire them together.</p>
+            
+            <h3>Framework Components</h3>
+            <div class="component-list">
+                <div class="component-item">
+                    <strong>createApp</strong>
+                    <p>Main entry point. Initializes all framework services. Handles application mounting. Orchestrates the entire framework setup.</p>
+                </div>
+                <div class="component-item">
+                    <strong>createRouter</strong>
+                    <p>Auto-discovers routes from pages directory. Generates route configuration. Handles route-to-component mapping.</p>
+                </div>
+                <div class="component-item">
+                    <strong>createStore</strong>
+                    <p>Registers stores from stores directory. Manages Zustand store instances. Provides store registry for access.</p>
+                </div>
+                <div class="component-item">
+                    <strong>createApiClient</strong>
+                    <p>Configures API client (axios). Sets up interceptors, auth tokens, error handling. Provides type-safe API methods.</p>
+                </div>
+                <div class="component-item">
+                    <strong>createAuthProvider</strong>
+                    <p>Manages authentication state. Handles token storage. Provides login/logout functionality.</p>
+                </div>
+                <div class="component-item">
+                    <strong>createThemeProvider</strong>
+                    <p>Manages theming system. Handles theme switching. Applies themes to document.</p>
+                </div>
+                <div class="component-item">
+                    <strong>createI18nProvider</strong>
+                    <p>Manages internationalization. Handles translations. Provides locale switching.</p>
+                </div>
+                <div class="component-item">
+                    <strong>FrameworkContext</strong>
+                    <p>Provides access to all framework services. React context that exposes store, api, auth, theme, i18n to components.</p>
+                </div>
+                <div class="component-item">
+                    <strong>Module Discovery</strong>
+                    <p>Auto-discovers modules from file system. Scans pages, stores, features directories. Validates module structure.</p>
+                </div>
+            </div>
+            
+            <h3>Framework Hooks</h3>
+            <ul>
+                <li><strong>useStore:</strong> Accesses specific store from store registry. Returns store state and actions.</li>
+                <li><strong>useApi:</strong> Accesses the configured API client. Provides type-safe API methods.</li>
+                <li><strong>useAuth:</strong> Accesses authentication provider. Provides auth state and methods.</li>
+                <li><strong>useFramework:</strong> Accesses all framework services at once. Provides complete framework access.</li>
+            </ul>
+        </div>
+
+        <div class="mermaid">
+        graph TB
+            subgraph "FRAMEWORK LAYER"
+                FA[createApp]
+                FR[createRouter]
+                FS[createStore]
+                FAPI[createApiClient]
+                FAUTH[createAuthProvider]
+                FT[createThemeProvider]
+                FI[createI18nProvider]
+                FC[FrameworkContext]
+                FU[Module Discovery]
+            end
+
+            subgraph "APPLICATION LAYER"
+                P[Pages]
+                L[Layouts]
+            end
+
+            subgraph "PRESENTATION LAYER"
+                F[Features]
+                C[Components]
+                W[Widgets]
+            end
+
+            subgraph "BUSINESS LOGIC LAYER"
+                SVC[Services]
+                ST[Stores]
+                H[Hooks]
+                FH[Framework Hooks]
+            end
+
+            subgraph "DATA LAYER"
+                API[API]
+                M[Models]
+                AD[Adapters]
+            end
+
+            FA --> FU
+            FA --> FR
+            FA --> FS
+            FA --> FAPI
+            FA --> FAUTH
+            FA --> FT
+            FA --> FI
+            FA --> FC
+            
+            FU --> P
+            FU --> ST
+            FU --> F
+            FR --> P
+            FS --> ST
+            FAPI --> API
+            FC --> FS
+            FC --> FAPI
+            FC --> FAUTH
+            FC --> FT
+            FC --> FI
+            
+            FH --> FC
+            H --> FH
+
+            P --> L
+            P --> F
+            F --> C
+            F --> W
+            F --> H
+            F --> SVC
+            F --> ST
+            F --> API
+            C --> C
+            C --> H
+            W --> C
+            W --> H
+            W --> SVC
+            W --> API
+            H --> SVC
+            H --> ST
+            H --> API
+            SVC --> M
+            SVC --> AD
+            ST --> M
+            API --> M
+
+            classDef framework fill:#ffebee,stroke:#c62828,stroke-width:3px
+            classDef appLayer fill:#e1f5ff,stroke:#01579b,stroke-width:2px
+            classDef presLayer fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
+            classDef bizLayer fill:#fff3e0,stroke:#e65100,stroke-width:2px
+            classDef dataLayer fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px
+
+            class FA,FR,FS,FAPI,FAUTH,FT,FI,FC,FU framework
+            class P,L appLayer
+            class F,C,W presLayer
+            class SVC,ST,H,FH bizLayer
+            class API,M,AD dataLayer
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <h2>Framework Auto-Wiring Flow</h2>
+        
+        <div class="description">
+            <h3>Overview</h3>
+            <p>This diagram shows how the framework automatically discovers and wires application modules without manual configuration.</p>
+            
+            <h3>Auto-Wiring Process</h3>
+            <ol>
+                <li><strong>Developer Creates Modules:</strong> Developer creates pages, stores, API modules following stereotypes</li>
+                <li><strong>Framework Discovers:</strong> Module Discovery scans directories and finds all modules</li>
+                <li><strong>Framework Registers:</strong> Framework automatically registers stores, configures API, generates routes</li>
+                <li><strong>Framework Exposes:</strong> FrameworkContext provides access to all services via hooks</li>
+                <li><strong>Developer Uses:</strong> Developer uses framework hooks to access services in components</li>
+            </ol>
+            
+            <h3>What Gets Auto-Wired</h3>
+            <ul>
+                <li><strong>Pages → Routes:</strong> Pages are automatically converted to routes (e.g., DashboardPage → /dashboard)</li>
+                <li><strong>Stores → Store Registry:</strong> Stores are automatically registered and available via useStore('storeName')</li>
+                <li><strong>API Modules → API Client:</strong> API client is pre-configured and available via useApi()</li>
+                <li><strong>Framework Services → Context:</strong> All services are available through FrameworkContext</li>
+            </ul>
+            
+            <h3>Benefits</h3>
+            <ul>
+                <li><strong>Zero Configuration:</strong> No manual route configuration, store setup, or API client setup</li>
+                <li><strong>Convention-Based:</strong> Follow naming conventions, framework handles the rest</li>
+                <li><strong>Type-Safe:</strong> Full TypeScript support with auto-completion</li>
+                <li><strong>Consistent:</strong> All applications follow the same structure</li>
+            </ul>
+        </div>
+
+        <div class="mermaid">
+        graph LR
+            subgraph "Developer Code"
+                P[Pages]
+                ST[Stores]
+                API[API Modules]
+            end
+
+            subgraph "Framework Auto-Wiring"
+                FA[createApp]
+                FR[Router]
+                FS[Store Registry]
+                FAPI[API Client]
+                FC[FrameworkContext]
+            end
+
+            subgraph "Framework Hooks"
+                FH1[useStore]
+                FH2[useApi]
+                FH3[useAuth]
+                FH4[useFramework]
+            end
+
+            P -->|auto-discovered| FR
+            ST -->|auto-registered| FS
+            API -->|configured by| FAPI
+            
+            FA -->|provides| FC
+            FC -->|exposes| FH1
+            FC -->|exposes| FH2
+            FC -->|exposes| FH3
+            FC -->|exposes| FH4
+
+            style FA fill:#ffcdd2
+            style FR fill:#ffcdd2
+            style FS fill:#ffcdd2
+            style FAPI fill:#ffcdd2
+            style FC fill:#ffcdd2
+            style FH1 fill:#f8bbd0
+            style FH2 fill:#f8bbd0
+            style FH3 fill:#f8bbd0
+            style FH4 fill:#f8bbd0
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <h2>Example: User Management Feature with Framework</h2>
+        
+        <div class="description">
+            <h3>Overview</h3>
+            <p>This diagram shows a real-world example of how all the pieces work together in a User Management feature.</p>
+            
+            <h3>Component Breakdown</h3>
+            <div class="component-list">
+                <div class="component-item">
+                    <strong>UsersPage (Page)</strong>
+                    <p>Route entry point. Composes DashboardLayout and UsersFeature. No business logic.</p>
+                </div>
+                <div class="component-item">
+                    <strong>DashboardLayout (Layout)</strong>
+                    <p>Provides page structure with Header and Sidebar. Reusable across dashboard pages.</p>
+                </div>
+                <div class="component-item">
+                    <strong>UsersFeature (Feature)</strong>
+                    <p>Orchestrates the user management capability. Uses UserTableWidget, Button component, and UserService.</p>
+                </div>
+                <div class="component-item">
+                    <strong>UserTableWidget (Widget)</strong>
+                    <p>Complex UI block that fetches and displays users. Uses useApi hook and Table component.</p>
+                </div>
+                <div class="component-item">
+                    <strong>Button Component</strong>
+                    <p>Simple reusable UI component. Just displays and handles clicks. No business logic.</p>
+                </div>
+                <div class="component-item">
+                    <strong>useApi (Framework Hook)</strong>
+                    <p>Provides access to API client. Accessed through FrameworkContext. Used by UserTableWidget.</p>
+                </div>
+                <div class="component-item">
+                    <strong>useStore (Framework Hook)</strong>
+                    <p>Provides access to UserStore. Accessed through FrameworkContext. Used by UsersFeature.</p>
+                </div>
+                <div class="component-item">
+                    <strong>UserService (Service)</strong>
+                    <p>Business logic for user operations. Uses UserModel and AnalyticsAdapter.</p>
+                </div>
+                <div class="component-item">
+                    <strong>UserApi (API)</strong>
+                    <p>API endpoint definitions. Uses framework's API client. Returns UserModel.</p>
+                </div>
+                <div class="component-item">
+                    <strong>UserModel (Model)</strong>
+                    <p>Type definitions for User. Used by UserStore, UserApi, and UserService.</p>
+                </div>
+                <div class="component-item">
+                    <strong>AnalyticsAdapter (Adapter)</strong>
+                    <p>Wraps analytics library. Used by UserService for tracking user actions.</p>
+                </div>
+            </div>
+            
+            <h3>Data Flow</h3>
+            <ol>
+                <li>User navigates to /users → UsersPage renders</li>
+                <li>UsersPage composes DashboardLayout and UsersFeature</li>
+                <li>UsersFeature uses UserTableWidget which calls useApi()</li>
+                <li>useApi accesses FrameworkContext → API Client</li>
+                <li>API Client calls UserApi → returns UserModel[]</li>
+                <li>UserTableWidget displays users in table</li>
+                <li>UsersFeature uses UserService for business logic (e.g., export CSV)</li>
+                <li>UserService uses AnalyticsAdapter to track actions</li>
+            </ol>
+        </div>
+
+        <div class="mermaid">
+        graph TD
+            UP[UsersPage] -->|composes| DL[DashboardLayout]
+            UP -->|composes| UF[UsersFeature]
+            
+            DL -->|uses| H[Header Component]
+            DL -->|uses| S[Sidebar Component]
+            
+            UF -->|uses| UTW[UserTableWidget]
+            UF -->|uses| B[Button Component]
+            UF -->|uses| US[UserService]
+            
+            UTW -->|uses| useApi[Framework: useApi]
+            UTW -->|uses| TC[Table Component]
+            
+            useApi -->|accesses| FC[FrameworkContext]
+            FC -->|provides| API[Framework: API Client]
+            API -->|calls| UA[UserApi]
+            UA -->|returns| UM[UserModel]
+            
+            UF -->|uses| useStore[Framework: useStore]
+            useStore -->|accesses| FC
+            FC -->|provides| ST[Framework: Store Registry]
+            ST -->|manages| UserStore[UserStore]
+            UserStore -->|uses| UM
+            
+            US -->|uses| UM
+            US -->|uses| AA[AnalyticsAdapter]
+            
+            style useApi fill:#f8bbd0
+            style useStore fill:#f8bbd0
+            style FC fill:#ffcdd2
+            style API fill:#ffcdd2
+            style ST fill:#ffcdd2
+            style UP fill:#bbdefb
+            style DL fill:#bbdefb
+            style UF fill:#c8e6c9
+            style UTW fill:#c8e6c9
+            style B fill:#c8e6c9
+            style H fill:#c8e6c9
+            style S fill:#c8e6c9
+            style TC fill:#c8e6c9
+            style US fill:#fff9c4
+            style UA fill:#f8bbd0
+            style UM fill:#f8bbd0
+            style AA fill:#f8bbd0
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+</body>
+</html>
+

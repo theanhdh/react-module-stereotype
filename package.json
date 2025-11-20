@@ -1,0 +1,29 @@
+{
+  "name": "react-module-stereotype",
+  "version": "1.0.0",
+  "description": "Enterprise React application framework with module stereotype enforcement",
+  "private": true,
+  "workspaces": [
+    "framework",
+    "app-template"
+  ],
+  "scripts": {
+    "build:framework": "cd framework && npm run build",
+    "build:app": "cd app-template && npm run build",
+    "build": "npm run build:framework && npm run build:app",
+    "dev:framework": "cd framework && npm run dev",
+    "dev:app": "cd app-template && npm run dev",
+    "install:all": "npm install && cd framework && npm install && cd ../app-template && npm install"
+  },
+  "keywords": [
+    "react",
+    "framework",
+    "enterprise",
+    "architecture",
+    "stereotype",
+    "module"
+  ],
+  "author": "",
+  "license": "MIT"
+}
+
